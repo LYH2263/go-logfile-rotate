@@ -23,10 +23,11 @@ func (w *Writer) Close() error { return w.f.Close() }
 func (w *Writer) WriteLines(lines []string) error {
 	for _, line := range lines {
 		w.mu.Lock()
-		defer w.mu.Unlock() // BUG: defer 在函数返回才执行
 		if _, err := w.f.WriteString(line + "\n"); err != nil {
+			w.mu.Unlock()
 			return err
 		}
+		w.mu.Unlock()
 	}
 	return nil
 }
