@@ -21,9 +21,9 @@ func Open(path string) (*Writer, error) {
 func (w *Writer) Close() error { return w.f.Close() }
 
 func (w *Writer) WriteLines(lines []string) error {
+	w.mu.Lock()
+	defer w.mu.Unlock() // 整批写入期间持锁，defer 仅在函数返回时执行一次
 	for _, line := range lines {
-		w.mu.Lock()
-		defer w.mu.Unlock() // BUG: defer 在函数返回才执行
 		if _, err := w.f.WriteString(line + "\n"); err != nil {
 			return err
 		}
